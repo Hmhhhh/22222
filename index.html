@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地区治理问题反馈系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .container {
+            max-width: 800px;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: none;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: linear-gradient(45deg, #4e54c8, #8f94fb);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #4e54c8, #8f94fb);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: bold;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #3d42a8, #7a80e8);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .region-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .region-card:hover {
+            transform: translateY(-5px);
+            border-color: #4e54c8;
+        }
+        .region-card.selected {
+            border-color: #4e54c8;
+            background-color: #f8f9ff;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #4e54c8;
+            box-shadow: 0 0 0 0.2rem rgba(78, 84, 200, 0.25);
+        }
+        .upload-area {
+            border: 3px dashed #4e54c8;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background-color: #f8f9ff;
+        }
+        .upload-area:hover {
+            background-color: #e8e9ff;
+            border-color: #3d42a8;
+        }
+        .upload-area.dragover {
+            background-color: #d8d9ff;
+            border-color: #2d3298;
+        }
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            margin: 10px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-weight: bold;
+            color: #666;
+        }
+        .step.active {
+            background-color: #4e54c8;
+            color: white;
+        }
+        .step.completed {
+            background-color: #28a745;
+            color: white;
+        }
+        .hidden {
+            display: none;
+        }
+        .alert {
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="step-indicator">
+            <div class="step active" id="step1-indicator">1</div>
+            <div class="step" id="step2-indicator">2</div>
+            <div class="step" id="step3-indicator">3</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header text-center">
+                <h2><i class="fas fa-map-marked-alt"></i> 地区治理问题反馈系统</h2>
+                <p class="mb-0">请选择您所在的地区，反馈治理问题</p>
+            </div>
+            <div class="card-body">
+                <!-- 步骤1：地区选择 -->
+                <div id="step1">
+                    <h4 class="text-center mb-4">步骤1：选择地区</h4>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card region-card" data-region="北京">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-city fa-3x mb-3 text-primary"></i>
+                                    <h5>北京</h5>
+                                    <p class="text-muted">北京市</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card region-card" data-region="上海">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-building fa-3x mb-3 text-primary"></i>
+                                    <h5>上海</h5>
+                                    <p class="text-muted">上海市</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card region-card" data-region="广州">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-tree fa-3x mb-3 text-primary"></i>
+                                    <h5>广州</h5>
+                                    <p class="text-muted">广州市</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button class="btn btn-primary btn-lg" onclick="nextStep()" id="nextBtn" disabled>
+                            下一步 <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 步骤2：问题反馈 -->
+                <div id="step2" class="hidden">
+                    <h4 class="text-center mb-4">步骤2：问题反馈</h4>
+                    <div class="mb-3">
+                        <label class="form-label">问题类型</label>
+                        <select class="form-select" id="issueType">
+                            <option value="">请选择问题类型</option>
+                            <option value="环境卫生">环境卫生</option>
+                            <option value="交通出行">交通出行</option>
+                            <option value="公共设施">公共设施</option>
+                            <option value="噪音污染">噪音污染</option>
+                            <option value="安全隐患">安全隐患</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">问题描述</label>
+                        <textarea class="form-control" id="issueDescription" rows="4" placeholder="请详细描述您遇到的问题..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">联系方式（可选）</label>
+                        <input type="text" class="form-control" id="contactInfo" placeholder="手机号码或邮箱">
+                    </div>
+                    <div class="text-center">
+                        <button class="btn btn-secondary me-2" onclick="prevStep()">
+                            <i class="fas fa-arrow-left"></i> 上一步
+                        </button>
+                        <button class="btn btn-primary btn-lg" onclick="nextStepFromStep2()">
+                            下一步 <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 步骤3：图片上传 -->
+                <div id="step3" class="hidden">
+                    <h4 class="text-center mb-4">步骤3：上传相关图片</h4>
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-primary"></i>
+                        <h5>拖拽图片到此处或点击上传</h5>
+                        <p class="text-muted">支持 JPG、PNG 格式，最大 10MB</p>
+                        <input type="file" id="imageUpload" accept="image/*" multiple class="hidden">
+                        <button class="btn btn-outline-primary" onclick="document.getElementById('imageUpload').click()">
+                            选择图片
+                        </button>
+                    </div>
+                    <div id="imagePreview" class="d-flex flex-wrap justify-content-center mt-3"></div>
+                    <div class="text-center mt-4">
+                        <button class="btn btn-secondary me-2" onclick="prevStep()">
+                            <i class="fas fa-arrow-left"></i> 上一步
+                        </button>
+                        <button class="btn btn-success btn-lg" onclick="submitForm()">
+                            <i class="fas fa-paper-plane"></i> 提交反馈
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 管理员面板链接 -->
+        <div class="text-center mt-4">
+            <a href="/admin.html" class="btn btn-outline-light">
+                <i class="fas fa-chart-bar"></i> 管理员面板
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let selectedRegion = '';
+        let selectedImages = [];
+        let currentStep = 1;
+
+        // 地区选择
+        document.querySelectorAll('.region-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.region-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedRegion = this.dataset.region;
+                document.getElementById('nextBtn').disabled = false;
+            });
+        });
+
+        // 拖拽上传
+        const uploadArea = document.getElementById('uploadArea');
+        const imageUpload = document.getElementById('imageUpload');
+        const imagePreview = document.getElementById('imagePreview');
+
+        uploadArea.addEventListener('click', () => imageUpload.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        imageUpload.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            selectedImages = [];
+            imagePreview.innerHTML = '';
+
+            Array.from(files).forEach((file, index) => {
+                if (file.type.startsWith('image/') && file.size <= 10 * 1024 * 1024) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        selectedImages.push({
+                            name: file.name,
+                            data: e.target.result,
+                            type: file.type
+                        });
+
+                        const imgContainer = document.createElement('div');
+                        imgContainer.className = 'position-relative';
+                        imgContainer.innerHTML = `
+                            <img src="${e.target.result}" class="image-preview">
+                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                                    onclick="removeImage(${index})" style="margin: 5px;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                        imagePreview.appendChild(imgContainer);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function removeImage(index) {
+            selectedImages.splice(index, 1);
+            updateImagePreview();
+        }
+
+        function updateImagePreview() {
+            imagePreview.innerHTML = '';
+            selectedImages.forEach((img, index) => {
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'position-relative';
+                imgContainer.innerHTML = `
+                    <img src="${img.data}" class="image-preview">
+                    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                            onclick="removeImage(${index})" style="margin: 5px;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                imagePreview.appendChild(imgContainer);
+            });
+        }
+
+        function nextStep() {
+            if (currentStep === 1) {
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                document.getElementById('step1-indicator').classList.remove('active');
+                document.getElementById('step1-indicator').classList.add('completed');
+                document.getElementById('step2-indicator').classList.add('active');
+                currentStep = 2;
+            }
+        }
+
+        function nextStepFromStep2() {
+            const issueType = document.getElementById('issueType').value;
+            const description = document.getElementById('issueDescription').value;
+
+            if (!issueType || !description.trim()) {
+                alert('请填写完整的问题信息');
+                return;
+            }
+
+            if (currentStep === 2) {
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step3').classList.remove('hidden');
+                document.getElementById('step2-indicator').classList.remove('active');
+                document.getElementById('step2-indicator').classList.add('completed');
+                document.getElementById('step3-indicator').classList.add('active');
+                currentStep = 3;
+            }
+        }
+
+        function prevStep() {
+            if (currentStep === 2) {
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step1').classList.remove('hidden');
+                document.getElementById('step2-indicator').classList.remove('active');
+                document.getElementById('step1-indicator').classList.add('active');
+                currentStep = 1;
+            } else if (currentStep === 3) {
+                document.getElementById('step3').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                document.getElementById('step3-indicator').classList.remove('active');
+                document.getElementById('step2-indicator').classList.add('active');
+                currentStep = 2;
+            }
+        }
+
+        function submitForm() {
+            const issueType = document.getElementById('issueType').value;
+            const description = document.getElementById('issueDescription').value;
+            const contactInfo = document.getElementById('contactInfo').value;
+
+            const formData = {
+                region: selectedRegion,
+                issueType: issueType,
+                description: description,
+                contactInfo: contactInfo,
+                images: selectedImages,
+                timestamp: new Date().toISOString()
+            };
+
+            // 显示加载状态
+            const submitBtn = document.querySelector('[onclick="submitForm()"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 提交中...';
+            submitBtn.disabled = true;
+
+            // 发送数据到后端
+            fetch('/api/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('反馈提交成功！感谢您的参与。');
+                    location.reload();
+                } else {
+                    alert('提交失败：' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('提交失败，请检查网络连接');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
